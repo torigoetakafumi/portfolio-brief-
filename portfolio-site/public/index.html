@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Brief Archive</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --ink: #0f0f0f; --ink2: #2a2a2a; --ink3: #555; --ink4: #888;
+  --paper: #f5f2ed; --paper2: #ede9e2; --paper3: #e0dbd2;
+  --red: #c0392b; --green: #1a6b3c; --amber: #b8620a;
+  --rule: rgba(0,0,0,0.12);
+}
+html { scroll-behavior: smooth; }
+body { background: var(--paper); color: var(--ink); font-family: 'Noto Sans JP', sans-serif; font-weight: 300; min-height: 100vh; }
+
+.masthead { background: var(--ink); color: var(--paper); padding: 32px 24px 24px; position: relative; overflow: hidden; }
+.masthead::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.03) 39px, rgba(255,255,255,0.03) 40px); }
+.masthead-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; position: relative; flex-wrap: wrap; }
+.masthead-eyebrow { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 4px; color: rgba(245,242,237,0.4); text-transform: uppercase; margin-bottom: 8px; }
+.masthead-title { font-family: 'Noto Serif JP', serif; font-weight: 600; font-size: clamp(28px, 5vw, 52px); letter-spacing: -1px; line-height: 1; }
+.masthead-title span { color: rgba(245,242,237,0.3); font-weight: 300; }
+.masthead-right { text-align: right; }
+.masthead-today { font-family: 'DM Mono', monospace; font-size: 11px; color: rgba(245,242,237,0.4); letter-spacing: 1px; margin-bottom: 10px; }
+.btn-new { background: var(--paper); color: var(--ink); border: none; padding: 11px 22px; cursor: pointer; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+.btn-new:hover { background: var(--paper3); }
+.btn-new:disabled { opacity: 0.45; cursor: not-allowed; }
+.spin { display: none; animation: spin 0.8s linear infinite; }
+.btn-new.loading .spin { display: inline; }
+.btn-new.loading .icon { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.tabs-bar { background: var(--ink2); overflow-x: auto; scrollbar-width: none; }
+.tabs-bar::-webkit-scrollbar { display: none; }
+.tabs-inner { display: flex; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.tab { padding: 12px 18px; cursor: pointer; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1px; color: rgba(245,242,237,0.4); border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 7px; }
+.tab:hover { color: rgba(245,242,237,0.7); }
+.tab.active { color: var(--paper); border-bottom-color: var(--paper); }
+.tab-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.tab.today-tab .tab-dot { background: var(--amber); animation: pd 2s ease infinite; }
+@keyframes pd { 0%,100%{opacity:1}50%{opacity:0.3} }
+.tab-del { opacity: 0; font-size: 10px; color: rgba(245,242,237,0.3); background: none; border: none; cursor: pointer; padding: 0 0 0 4px; transition: opacity 0.2s; line-height: 1; }
+.tab:hover .tab-del { opacity: 1; }
+.tab-del:hover { color: #e07070 !important; }
+.no-tabs { padding: 12px 24px; font-family: 'DM Mono', monospace; font-size: 11px; color: rgba(245,242,237,0.25); }
+
+.main { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 55vh; gap: 16px; color: var(--ink4); text-align: center; padding: 40px; }
+.empty-icon { font-size: 48px; opacity: 0.25; }
+.empty-title { font-family: 'Noto Serif JP', serif; font-size: 20px; color: var(--ink3); }
+.empty-sub { font-size: 13px; line-height: 1.9; }
+.empty-btn { margin-top: 8px; background: var(--ink); color: var(--paper); border: none; padding: 12px 28px; cursor: pointer; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 2px; transition: background 0.2s; }
+.empty-btn:hover { background: var(--ink2); }
+
+.loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 55vh; gap: 20px; text-align: center; }
+.loading-title { font-family: 'Noto Serif JP', serif; font-size: 18px; color: var(--ink3); }
+.prog-wrap { width: 280px; }
+.prog-bar { height: 2px; background: var(--paper3); overflow: hidden; margin-bottom: 10px; }
+.prog-fill { height: 100%; background: var(--ink); transition: width 0.5s ease; width: 0%; }
+.prog-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--ink4); letter-spacing: 1px; }
+.steps { list-style: none; display: flex; flex-direction: column; gap: 5px; text-align: left; }
+.step { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink4); display: flex; gap: 8px; transition: color 0.3s; }
+.step.active { color: var(--ink); }
+.step.done { color: var(--green); }
+
+.brief { padding-bottom: 60px; animation: fu 0.4s ease; }
+@keyframes fu { from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)} }
+
+.alert-bar { padding: 10px 0; display: flex; align-items: center; gap: 12px; font-family: 'DM Mono', monospace; font-size: 12px; border-bottom: 1px solid var(--rule); margin-top: 28px; }
+.alert-tag { background: var(--ink); color: var(--paper); padding: 2px 8px; font-size: 9px; letter-spacing: 1.5px; flex-shrink: 0; }
+.alert-tag.neg { background: var(--red); }
+.alert-tag.pos { background: var(--green); }
+.alert-tag.amb { background: var(--amber); }
+.alert-txt { color: var(--ink2); font-size: 12px; }
+
+.mkt-row { display: flex; border: 1px solid var(--rule); overflow-x: auto; margin: 20px 0; }
+.mkt-cell { padding: 14px 22px; border-right: 1px solid var(--rule); flex-shrink: 0; min-width: 110px; }
+.mkt-cell:last-child { border-right: none; }
+.mkt-name { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; color: var(--ink4); margin-bottom: 4px; }
+.mkt-val { font-family: 'DM Mono', monospace; font-size: 15px; font-weight: 500; margin-bottom: 2px; }
+.mkt-chg { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--ink4); }
+
+.sec-hd { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink4); margin: 28px 0 14px; display: flex; align-items: center; gap: 12px; }
+.sec-hd::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+
+.top-tag { display: inline-block; background: var(--red); color: white; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px; padding: 3px 10px; margin-bottom: 12px; }
+.top-tag.green { background: var(--green); }
+.top-tag.amber { background: var(--amber); }
+.top-hl { font-family: 'Noto Serif JP', serif; font-weight: 600; font-size: clamp(20px, 3.5vw, 34px); line-height: 1.35; letter-spacing: -0.5px; margin-bottom: 12px; }
+.top-body { font-size: 14px; line-height: 1.9; color: var(--ink2); max-width: 680px; margin-bottom: 18px; }
+.stats-row { display: flex; gap: 28px; flex-wrap: wrap; border-top: 1px solid var(--rule); padding-top: 14px; margin-bottom: 28px; }
+.stat-l { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink4); margin-bottom: 3px; }
+.stat-v { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500; }
+.stat-v.red { color: var(--red); }
+.stat-v.green { color: var(--green); }
+
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; border: 1px solid var(--rule); }
+.col { padding: 22px; border-right: 1px solid var(--rule); }
+.col:last-child { border-right: none; }
+.col-hd { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink4); padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 14px; }
+.snippet { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px dashed var(--rule); }
+.snippet:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.sn-ticker { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; margin-bottom: 3px; display: flex; align-items: center; gap: 7px; }
+.badge { font-family: 'DM Mono', monospace; font-size: 9px; padding: 1px 6px; }
+.b-red { background: rgba(192,57,43,0.1); color: var(--red); }
+.b-green { background: rgba(26,107,60,0.1); color: var(--green); }
+.b-neu { background: rgba(0,0,0,0.07); color: var(--ink3); }
+.b-amb { background: rgba(184,98,10,0.1); color: var(--amber); }
+.sn-hl { font-size: 12px; font-weight: 500; line-height: 1.5; margin-bottom: 4px; }
+.sn-body { font-size: 11px; color: var(--ink3); line-height: 1.7; }
+
+.macro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.mc { background: var(--paper2); border: 1px solid var(--paper3); padding: 18px; position: relative; }
+.mc::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+.mc.neg::before { background: var(--red); }
+.mc.pos::before { background: var(--green); }
+.mc.neu::before { background: var(--ink4); }
+.mc.amb::before { background: var(--amber); }
+.mc-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink4); margin-bottom: 6px; }
+.mc-hl { font-family: 'Noto Serif JP', serif; font-size: 14px; font-weight: 600; line-height: 1.4; margin-bottom: 6px; }
+.mc-body { font-size: 11px; color: var(--ink3); line-height: 1.7; }
+
+.summary-box { border: 1px solid var(--ink); padding: 28px 32px; position: relative; margin-top: 28px; }
+.summary-box::before { content: '今日のまとめ'; position: absolute; top: -10px; left: 20px; background: var(--paper); padding: 0 8px; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink3); }
+.summary-txt { font-family: 'Noto Serif JP', serif; font-size: 14px; line-height: 2; color: var(--ink2); }
+.summary-txt strong { color: var(--ink); font-weight: 600; }
+
+.brief-footer { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--rule); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.brief-footer-time { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--ink4); }
+.btn-sm { background: none; border: 1px solid var(--rule); padding: 5px 12px; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--ink3); cursor: pointer; transition: all 0.2s; letter-spacing: 1px; }
+.btn-sm:hover { border-color: var(--ink3); color: var(--ink); }
+
+@media (max-width: 768px) {
+  .three-col { grid-template-columns: 1fr; }
+  .col { border-right: none; border-bottom: 1px solid var(--rule); }
+  .macro-grid { grid-template-columns: 1fr; }
+  .masthead-inner { flex-direction: column; align-items: flex-start; }
+  .masthead-right { width: 100%; text-align: left; }
+}
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <div class="masthead-eyebrow">Portfolio Intelligence · Daily Archive</div>
+      <div class="masthead-title">Portfolio<span> Brief</span></div>
+    </div>
+    <div class="masthead-right">
+      <div class="masthead-today" id="todayLabel">--</div>
+      <button class="btn-new" id="btnNew" onclick="generateToday()">
+        <span class="icon">＋</span>
+        <span class="spin">↻</span>
+        本日のブリーフを生成
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="tabs-bar">
+  <div class="tabs-inner" id="tabsInner"></div>
+</div>
+
+<div class="main" id="mainArea"></div>
+
+<script>
+// ═══════════════════════════
+// CONFIG
+// ═══════════════════════════
+const PORTFOLIO = {
+  us: ['NVDA','MSFT','NOW','LLY','TSM','GOOGL','GE','AMZN','SMCI','COIN','PLTR','MRVL','CCJ'],
+  jp: ['5016（JX金属）','6501（日立）','7011（三菱重工）']
+};
+const ALL = [...PORTFOLIO.us, ...PORTFOLIO.jp].join(', ');
+const TODAY_KEY = new Date().toISOString().slice(0,10);
+const TODAY_LABEL = new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+
+document.getElementById('todayLabel').textContent = TODAY_LABEL;
+
+// ═══════════════════════════
+// STORAGE — localStorage（外部サイト対応）
+// ═══════════════════════════
+const LS_KEY = 'portfolio_briefs_v2';
+
+function loadAll() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); }
+  catch { return {}; }
+}
+function saveAll(data) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(data)); }
+  catch(e) { alert('保存に失敗しました（ストレージ容量不足の可能性）: ' + e.message); }
+}
+
+// ═══════════════════════════
+// API CALL — Netlify Function経由
+// ═══════════════════════════
+async function callClaude(prompt, search=true) {
+  const body = {
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 1000,
+    messages: [{ role:'user', content: prompt }]
+  };
+  if (search) body.tools = [{ type:'web_search_20250305', name:'web_search' }];
+
+  const res = await fetch('/api/claude', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+  return data.content.filter(b=>b.type==='text').map(b=>b.text).join('\n');
+}
+
+function parseArr(t) {
+  try { const c=t.replace(/```json|```/g,'').trim();const s=c.indexOf('['),e=c.lastIndexOf(']');if(s<0)return[];return JSON.parse(c.slice(s,e+1));}catch{return[];}
+}
+function parseObj(t) {
+  try { const c=t.replace(/```json|```/g,'').trim();const s=c.indexOf('{'),e=c.lastIndexOf('}');if(s<0)return{};return JSON.parse(c.slice(s,e+1));}catch{return{};}
+}
+
+// ═══════════════════════════
+// TABS
+// ═══════════════════════════
+let activeDate = null;
+
+function renderTabs(briefs, active) {
+  const dates = Object.keys(briefs).sort((a,b)=>b.localeCompare(a));
+  const bar = document.getElementById('tabsInner');
+  if (dates.length === 0) {
+    bar.innerHTML = `<div class="no-tabs">ブリーフはまだありません</div>`;
+    return;
+  }
+  bar.innerHTML = dates.map(d => {
+    const isToday = d === TODAY_KEY;
+    const lbl = new Date(d+'T12:00:00').toLocaleDateString('ja-JP',{month:'short',day:'numeric',weekday:'short'});
+    return `<div class="tab ${active===d?'active':''} ${isToday?'today-tab':''}" onclick="switchTab('${d}')">
+      <div class="tab-dot"></div>${lbl}
+      <button class="tab-del" onclick="event.stopPropagation();deleteDay('${d}')" title="削除">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function switchTab(date) {
+  activeDate = date;
+  const briefs = loadAll();
+  renderTabs(briefs, date);
+  renderBrief(briefs[date]);
+}
+
+function deleteDay(date) {
+  if (!confirm(`${date} のブリーフを削除しますか？`)) return;
+  const briefs = loadAll();
+  delete briefs[date];
+  saveAll(briefs);
+  const dates = Object.keys(briefs).sort((a,b)=>b.localeCompare(a));
+  activeDate = dates[0] || null;
+  renderTabs(briefs, activeDate);
+  activeDate ? renderBrief(briefs[activeDate]) : showEmpty();
+}
+
+// ═══════════════════════════
+// STATES
+// ═══════════════════════════
+function showEmpty() {
+  document.getElementById('mainArea').innerHTML = `
+    <div class="empty-state">
+      <div class="empty-icon">🗞</div>
+      <div class="empty-title">まだブリーフがありません</div>
+      <div class="empty-sub">「本日のブリーフを生成」を押すと<br>ポートフォリオの最新ニュースを自動収集して保存します。</div>
+      <button class="empty-btn" onclick="generateToday()">＋ 本日のブリーフを生成する</button>
+    </div>`;
+}
+
+function showLoading() {
+  document.getElementById('mainArea').innerHTML = `
+    <div class="loading-state">
+      <div class="loading-title">🗞 本日のニュースを収集しています</div>
+      <div class="prog-wrap">
+        <div class="prog-bar"><div class="prog-fill" id="pf"></div></div>
+        <div class="prog-label" id="pl">initializing...</div>
+      </div>
+      <ul class="steps">
+        <li class="step" id="s1"><span>○</span>&nbsp;米国株ニュース取得中</li>
+        <li class="step" id="s2"><span>○</span>&nbsp;日本株ニュース取得中</li>
+        <li class="step" id="s3"><span>○</span>&nbsp;相場・マクロデータ取得中</li>
+        <li class="step" id="s4"><span>○</span>&nbsp;AI総合分析・まとめ生成中</li>
+      </ul>
+    </div>`;
+}
+
+function setStep(n, done) {
+  for(let i=1;i<=4;i++){
+    const el=document.getElementById(`s${i}`);if(!el)continue;
+    const sp=el.querySelector('span');
+    if(i<n||(i===n&&done)){el.className='step done';sp.textContent='✓';}
+    else if(i===n){el.className='step active';sp.textContent='▶';}
+    else{el.className='step';sp.textContent='○';}
+  }
+  const pf=document.getElementById('pf');const pl=document.getElementById('pl');
+  if(pf)pf.style.width=`${Math.min((n-1)*30,95)}%`;
+  const lbs=['','米国株検索中...','日本株検索中...','相場・マクロ取得中...','AI分析・まとめ生成中...'];
+  if(pl)pl.textContent=lbs[n]||'完了';
+}
+
+// ═══════════════════════════
+// GENERATE
+// ═══════════════════════════
+async function generateToday() {
+  const briefs = loadAll();
+  if (briefs[TODAY_KEY]) {
+    if (!confirm('本日のブリーフは既に存在します。再生成しますか？')) {
+      switchTab(TODAY_KEY); return;
+    }
+  }
+
+  const btn = document.getElementById('btnNew');
+  btn.classList.add('loading'); btn.disabled = true;
+  activeDate = TODAY_KEY;
+  showLoading();
+  renderTabs({...briefs, [TODAY_KEY]: {}}, TODAY_KEY);
+
+  try {
+    setStep(1);
+    const usRaw = await callClaude(
+      `今日は${TODAY_LABEL}です。以下の米国株の最新ニュースをWeb検索してください。銘柄: ${PORTFOLIO.us.join(', ')}\n各銘柄1件ずつ以下のJSON配列で（コードブロック不要）:\n[{"ticker":"NVDA","name":"エヌビディア","headline":"見出し","body":"詳細2〜3文","sentiment":"positive|negative|neutral","change":"例+2.1%","up":true}]`
+    );
+    const usNews = parseArr(usRaw);
+
+    setStep(2);
+    const jpRaw = await callClaude(
+      `今日は${TODAY_LABEL}です。以下の日本株の最新ニュースをWeb検索してください。銘柄: ${PORTFOLIO.jp.join(', ')}\n各銘柄1件ずつ以下のJSON配列で（コードブロック不要）:\n[{"ticker":"5016","name":"JX金属","headline":"見出し","body":"詳細2〜3文","sentiment":"positive|negative|neutral","change":"例+1.2%","up":true}]`
+    );
+    const jpNews = parseArr(jpRaw);
+
+    setStep(3);
+    const mktRaw = await callClaude(
+      `今日は${TODAY_LABEL}です。以下をWeb検索してJSONで返してください（コードブロック不要）:\n{"dow":"値 変化率","sp500":"値 変化率","nikkei":"値 変化率","usdjpy":"値","gold":"値 変化","alert":"本日最重要ニュース1文","alertTone":"neg|pos|neu","topTag":"タグ","topHeadline":"見出し25字","topBody":"本文2〜3文","topStats":[{"label":"名称","value":"値","color":"red|green|default"}],"macro":[{"label":"テーマ","headline":"見出し","body":"2〜3文","tone":"neg|pos|neu|amb"}]}`
+    );
+    const mkt = parseObj(mktRaw);
+
+    setStep(4);
+    const sumRaw = await callClaude(
+      `今日は${TODAY_LABEL}です。ポートフォリオ（${ALL}）投資家向けの本日総括を3〜4文で。重要銘柄名は**太字**。テキストのみ。`, false
+    );
+    setStep(4, true);
+
+    const brief = {
+      date: TODAY_KEY, dateLabel: TODAY_LABEL,
+      generatedAt: new Date().toLocaleTimeString('ja-JP'),
+      usNews, jpNews, market: mkt, summary: sumRaw
+    };
+
+    briefs[TODAY_KEY] = brief;
+    saveAll(briefs);
+    renderTabs(briefs, TODAY_KEY);
+    renderBrief(brief);
+
+  } catch(e) {
+    document.getElementById('mainArea').innerHTML = `
+      <div style="padding:60px 24px;text-align:center;color:var(--ink3)">
+        <div style="font-size:28px;margin-bottom:14px">⚠️</div>
+        <div style="font-family:'Noto Serif JP',serif;font-size:18px;margin-bottom:8px">取得に失敗しました</div>
+        <div style="font-size:12px;color:var(--ink4);margin-bottom:20px">${e.message}</div>
+        <button class="empty-btn" onclick="generateToday()">↻ 再試行</button>
+      </div>`;
+  } finally {
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+}
+
+// ═══════════════════════════
+// RENDER
+// ═══════════════════════════
+function bc(s){return s==='positive'?'b-green':s==='negative'?'b-red':s==='amb'?'b-amb':'b-neu';}
+function bl(s,c){return c||(s==='positive'?'▲ UP':s==='negative'?'▼ DN':'─');}
+function tc(t){return t==='neg'?'neg':t==='pos'?'pos':t==='amb'?'amb':'neu';}
+function ti(t){return t==='neg'?'▼ リスク':t==='pos'?'▲ ポジティブ':t==='amb'?'◆ 注目':'→ 中立';}
+
+function snip(item) {
+  return `<div class="snippet">
+    <div class="sn-ticker">${item.ticker||''} <span class="badge ${bc(item.sentiment)}">${bl(item.sentiment,item.change)}</span></div>
+    <div class="sn-hl">${item.headline||''}</div>
+    <div class="sn-body">${item.body||''}</div>
+  </div>`;
+}
+
+function renderBrief(brief) {
+  if (!brief || !brief.date) { showEmpty(); return; }
+  const {usNews=[],jpNews=[],market={},summary='',generatedAt='',dateLabel=''} = brief;
+  const all=[...usNews,...jpNews];
+  const t=Math.ceil(all.length/3);
+  const c1=all.slice(0,t),c2=all.slice(t,t*2),c3=all.slice(t*2);
+  const macro=market.macro||[];
+  const stats=market.topStats||[];
+  const at=market.alertTone||'neu';
+  const tagCls=at==='pos'?'green':at==='amb'?'amber':'';
+
+  const mkts=[['NYダウ',market.dow],['S&P 500',market.sp500],['日経平均',market.nikkei],['USD/JPY',market.usdjpy],['金（XAU）',market.gold]]
+    .map(([n,v])=>`<div class="mkt-cell"><div class="mkt-name">${n}</div><div class="mkt-val">${(v||'--').toString().split(' ')[0]}</div><div class="mkt-chg">${(v||'').toString().split(' ').slice(1).join(' ')}</div></div>`).join('');
+
+  const statsH=stats.map(s=>`<div><div class="stat-l">${s.label}</div><div class="stat-v ${s.color==='red'?'red':s.color==='green'?'green':''}">${s.value}</div></div>`).join('');
+
+  const macroH=macro.slice(0,4).map(m=>`<div class="mc ${tc(m.tone)}"><div class="mc-label">${ti(m.tone)} · ${m.label||''}</div><div class="mc-hl">${m.headline||''}</div><div class="mc-body">${m.body||''}</div></div>`).join('');
+
+  const sumFmt=summary.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+
+  document.getElementById('mainArea').innerHTML = `
+    <div class="brief">
+      <div class="alert-bar">
+        <span class="alert-tag ${at==='neg'?'neg':at==='pos'?'pos':''}">${at==='neg'?'⚡ ALERT':at==='pos'?'▲ GOOD':'→ TODAY'}</span>
+        <span class="alert-txt">${market.alert||''}</span>
+      </div>
+      <div class="mkt-row">${mkts}</div>
+      <div class="sec-hd">トップストーリー</div>
+      <div class="top-tag ${tagCls}">${market.topTag||'TODAY'}</div>
+      <div class="top-hl">${market.topHeadline||'本日の市場概況'}</div>
+      <div class="top-body">${market.topBody||''}</div>
+      <div class="stats-row">${statsH}</div>
+      <div class="sec-hd">保有銘柄ニュース</div>
+      <div class="three-col">
+        <div class="col"><div class="col-hd">米国株 I</div>${c1.map(snip).join('')}</div>
+        <div class="col"><div class="col-hd">米国株 II</div>${c2.map(snip).join('')}</div>
+        <div class="col"><div class="col-hd">日本株・その他</div>${c3.map(snip).join('')}</div>
+      </div>
+      <div class="sec-hd" style="margin-top:28px">マクロ・業界動向</div>
+      <div class="macro-grid">${macroH}</div>
+      <div class="summary-box"><p class="summary-txt">${sumFmt}</p></div>
+      <div class="brief-footer">
+        <span class="brief-footer-time">生成: ${dateLabel} ${generatedAt}</span>
+        ${brief.date===TODAY_KEY?`<button class="btn-sm" onclick="generateToday()">↻ 再生成</button>`:''}
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════
+// INIT
+// ═══════════════════════════
+function init() {
+  const briefs = loadAll();
+  const dates = Object.keys(briefs).sort((a,b)=>b.localeCompare(a));
+  const btn = document.getElementById('btnNew');
+  if (briefs[TODAY_KEY]) btn.innerHTML = `<span class="icon">↻</span><span class="spin">↻</span> 本日を再生成`;
+
+  if (dates.length === 0) {
+    renderTabs({}, null);
+    showEmpty();
+  } else {
+    activeDate = dates[0];
+    renderTabs(briefs, activeDate);
+    renderBrief(briefs[activeDate]);
+  }
+}
+init();
+</script>
+</body>
+</html>
